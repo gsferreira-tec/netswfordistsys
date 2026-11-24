@@ -27,9 +27,17 @@ target/
 .classpath
 .project\m*.bak
 
+# Specific directories
 NSDS_kafka_tutorial/
+slides/
+myeval26/
+solution/
+eval26_reassessment/
 
 # IDE configuration files
 .vscode
 .cursor
 .idea
+
+# Other file types
+*.pdf

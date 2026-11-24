@@ -1,0 +1,753 @@
+[
+    {
+        "id": "5f358829e8245fc5",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": true,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "37d6bb72d218098a",
+        "type": "tab",
+        "label": "Flow 2",
+        "disabled": true,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "a59be1db23d398ed",
+        "type": "tab",
+        "label": "Flow 3",
+        "disabled": true,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "d5687b06fa6a60d7",
+        "type": "tab",
+        "label": "Flow 4",
+        "disabled": true,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "5011320514ae2d6d",
+        "type": "tab",
+        "label": "Flow 5",
+        "disabled": true,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ee61a3c5187f1271",
+        "type": "tab",
+        "label": "Flow 6",
+        "disabled": true,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "03c47615ac84bed9",
+        "type": "tab",
+        "label": "Flow 7",
+        "disabled": true,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "850d7ef408742add",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "mqtt.neslab.it",
+        "port": "3200",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "e4dc7a66e2916cdb",
+        "type": "inject",
+        "z": "5f358829e8245fc5",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "60",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 170,
+        "y": 340,
+        "wires": [
+            [
+                "31f32b46cfb1bf87"
+            ]
+        ]
+    },
+    {
+        "id": "0a55cd73eeb57e89",
+        "type": "function",
+        "z": "5f358829e8245fc5",
+        "name": "function 1",
+        "func": "//console.log(\"Temperature is \" + msg.payload);\n\nlet temp = msg.payload.tempc;\nlet hum = msg.payload.humidity;\n\nlet prevTemp = context.get(\"temperature\");\nlet prevHum = context.get(\"humidity\");\n\ncontext.set(\"temperature\", temp);\ncontext.set(\"humidity\", hum);\n\nif(msg.payload.tempc < 5) {\n    console.log(\"Temperature is higher than 5:\" + msg.payload.tempc);\n    console.log(\"HIGH\")\n} else if (msg.payload.tempc > 8) {\n    console.log(\"Temperature is lower than 8:\" + msg.payload.tempc);\n    console.log(\"LOW\")\n}\n\nif(prevTemp == undefined || prevHum == undefined) {\n    return;\n}\n\n\nfunction compare(now, before) {\n    if(now < before) return \"low\";\n    if(now > before) return \"high\";\n    return \"equals\";\n}\n\nlet msgTemp = {\n    topic: \"temperature\",\n    payload: compare(temp, prevTemp)    \n}\n\nlet humTemp = {\n    topic: \"humidity\",\n    payload: compare(hum, prevHum)\n}\n\nreturn [msgTemp, humTemp];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 540,
+        "y": 340,
+        "wires": [
+            [
+                "a1fd723743f707f8"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "a1fd723743f707f8",
+        "type": "debug",
+        "z": "5f358829e8245fc5",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 870,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "31f32b46cfb1bf87",
+        "type": "openweathermap",
+        "z": "5f358829e8245fc5",
+        "name": "Milan",
+        "wtype": "current",
+        "lon": "",
+        "lat": "",
+        "city": "Milan",
+        "country": "IT",
+        "language": "en",
+        "x": 350,
+        "y": 340,
+        "wires": [
+            [
+                "0a55cd73eeb57e89"
+            ]
+        ]
+    },
+    {
+        "id": "325ca6f9dcbda168",
+        "type": "openweathermap",
+        "z": "37d6bb72d218098a",
+        "name": "Milan",
+        "wtype": "current",
+        "lon": "",
+        "lat": "",
+        "city": "Milan",
+        "country": "IT",
+        "language": "en",
+        "x": 370,
+        "y": 160,
+        "wires": [
+            [
+                "0a590b36024f226f"
+            ]
+        ]
+    },
+    {
+        "id": "fda3eb39a2478532",
+        "type": "inject",
+        "z": "37d6bb72d218098a",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "60",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 190,
+        "y": 160,
+        "wires": [
+            [
+                "325ca6f9dcbda168"
+            ]
+        ]
+    },
+    {
+        "id": "0a590b36024f226f",
+        "type": "function",
+        "z": "37d6bb72d218098a",
+        "name": "function 2",
+        "func": "//console.log(\"Temperature is \" + msg.payload);\n\nlet temp = msg.payload.tempc;\nlet hum = msg.payload.humidity;\n\nlet prevTemp = context.get(\"temperature\");\nlet prevHum = context.get(\"humidity\");\n\ncontext.set(\"temperature\", temp);\ncontext.set(\"humidity\", hum);\n\nif(msg.payload.tempc < 5) {\n    console.log(\"Temperature is higher than 5:\" + msg.payload.tempc);\n    console.log(\"HIGH\")\n} else if (msg.payload.tempc > 8) {\n    console.log(\"Temperature is lower than 8:\" + msg.payload.tempc);\n    console.log(\"LOW\")\n}\n\nif(prevTemp == undefined || prevHum == undefined) {\n    return;\n}\n\n\nfunction compare(now, before) {\n    if(now < before) return \"low\";\n    if(now > before) return \"high\";\n    return \"equals\";\n}\n\nlet msgTemp = {\n    topic: \"temperature\",\n    payload: compare(temp, prevTemp)    \n}\n\nlet humTemp = {\n    topic: \"humidity\",\n    payload: compare(hum, prevHum)\n}\n\nreturn [msgTemp, humTemp];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 560,
+        "y": 160,
+        "wires": [
+            [
+                "43ce3178b85ff5a2"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "43ce3178b85ff5a2",
+        "type": "debug",
+        "z": "37d6bb72d218098a",
+        "name": "debug 4",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 910,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "139ec33f79faec47",
+        "type": "openweathermap",
+        "z": "a59be1db23d398ed",
+        "name": "Milan",
+        "wtype": "current",
+        "lon": "",
+        "lat": "",
+        "city": "Milan",
+        "country": "IT",
+        "language": "en",
+        "x": 410,
+        "y": 340,
+        "wires": [
+            [
+                "ce59e8bca19d808c"
+            ]
+        ]
+    },
+    {
+        "id": "c8d4494101a700fa",
+        "type": "inject",
+        "z": "a59be1db23d398ed",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "60",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 230,
+        "y": 340,
+        "wires": [
+            [
+                "139ec33f79faec47"
+            ]
+        ]
+    },
+    {
+        "id": "ce59e8bca19d808c",
+        "type": "function",
+        "z": "a59be1db23d398ed",
+        "name": "function 3",
+        "func": "//console.log(\"Temperature is \" + msg.payload);\n\nlet temp = msg.payload.tempc;\nlet hum = msg.payload.humidity;\n\nlet prevTemp = context.get(\"temperature\");\nlet prevHum = context.get(\"humidity\");\n\ncontext.set(\"temperature\", temp);\ncontext.set(\"humidity\", hum);\n\nif(msg.payload.tempc < 5) {\n    console.log(\"Temperature is higher than 5:\" + msg.payload.tempc);\n    console.log(\"HIGH\")\n} else if (msg.payload.tempc > 8) {\n    console.log(\"Temperature is lower than 8:\" + msg.payload.tempc);\n    console.log(\"LOW\")\n}\n\nif(prevTemp == undefined || prevHum == undefined) {\n    return;\n}\n\n\nfunction compare(now, before) {\n    if(now < before) return \"low\";\n    if(now > before) return \"high\";\n    return \"equals\";\n}\n\nlet msgTemp = {\n    topic: \"temperature\",\n    payload: compare(temp, prevTemp)    \n}\n\nlet humTemp = {\n    topic: \"humidity\",\n    payload: compare(hum, prevHum)\n}\n\nreturn [msgTemp, humTemp];",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 600,
+        "y": 340,
+        "wires": [
+            [
+                "ba169403f4072ba7",
+                "57c096e95a06816c"
+            ]
+        ]
+    },
+    {
+        "id": "ba169403f4072ba7",
+        "type": "debug",
+        "z": "a59be1db23d398ed",
+        "name": "debug 7",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 890,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "57c096e95a06816c",
+        "type": "file",
+        "z": "a59be1db23d398ed",
+        "name": "avg_temp",
+        "filename": "/home/guilherme/Downlods/",
+        "filenameType": "str",
+        "appendNewline": true,
+        "createDir": false,
+        "overwriteFile": "false",
+        "encoding": "none",
+        "x": 760,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "54ea7a36d3e36ba7",
+        "type": "mqtt in",
+        "z": "d5687b06fa6a60d7",
+        "name": "mqtt.neslab.it",
+        "topic": "neslabpolimi/smartcity/milan",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "850d7ef408742add",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 230,
+        "y": 140,
+        "wires": [
+            [
+                "6fbeafc25a24b4b1"
+            ]
+        ]
+    },
+    {
+        "id": "532960d3a7d0f5eb",
+        "type": "debug",
+        "z": "d5687b06fa6a60d7",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 870,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "6fbeafc25a24b4b1",
+        "type": "function",
+        "z": "d5687b06fa6a60d7",
+        "name": "function 4",
+        "func": "let max = context.get(\"max\") || {temperature: 0, humidity:0, \npm25: 0, pm10:0};\n\nconst f = msg.payload.fields || {};\n\nfor(const key of [\"temperature\", \"humidity\", \"pm25\", \"pm10\"]) {\n    if(typeof f[key] == \"number\" && f[key] > max[key]) {\n        max[key] = f[key];\n    }\n}\n\ncontext.set(\"max\", max);\nmsg.payload = max;\nreturn msg;\n\n// let TempCollection = context.get(\"TempCollection\") || [];\n// let HumCollection = context.get(\"HumCollection\") || [];\n// let Pm10Collection = context.get(\"Pm10Collection\") || [];\n// let Pm25Collection = context.get(\"Pm25Collection\") || [];\n\n// if(typeof msg.payload === \"string\"){\n//     msg.payload = JSON.parse(msg.paylod);\n// }\n\n// if(msg.payload.fields.temperature !== undefined) {\n//     TempCollection.push(msg.payload.fields.temperature);\n// }\n// if(msg.payload.fields.humidity !== undefined) {\n//     HumCollection.push(msg.payload.fields.humidity);\n// }\n// if(msg.payload.fields.pm10 !== undefined) {\n//     Pm10Collection.push(msg.payload.fields.pm10);\n// }\n// if(msg.payload.fields.pm25 !== undefined) {\n//     Pm25Collection.push(msg.payload.fields.pm25);\n// }\n\n// context.set(\"TempCollection\", TempCollection);\n// context.set(\"HumCollection\", HumCollection);\n// context.set(\"Pm10Collection\", Pm10Collection);\n// context.set(\"Pm25Collection\", Pm25Collection);\n\n// let msgOutput = {\n//     topic: \"maxValue\",\n//     payload: {\n//         maxTemp: TempCollection.length > 0\n//             ? Math.max(...TempCollection)\n//             : null,\n//         maxHum: HumCollection.length > 0\n//             ? Math.max(...HumCollection)\n//             : null,\n//         maxPm10: Pm10Collection.length > 0\n//             ? Math.max(...Pm10Collection)\n//             : null,\n//         maxPm25: Pm25Collection.length > 0\n//             ? Math.max(...Pm25Collection)\n//             : null, \n//     }\n// };\n\n// return msgOutput;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 520,
+        "y": 200,
+        "wires": [
+            [
+                "532960d3a7d0f5eb"
+            ]
+        ]
+    },
+    {
+        "id": "adbcba735b06ed92",
+        "type": "debug",
+        "z": "5011320514ae2d6d",
+        "name": "debug 3",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 730,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "05b84e3493b0427b",
+        "type": "function",
+        "z": "5011320514ae2d6d",
+        "name": "function 5",
+        "func": "console.log(\"Weather parameters: \" + msg.payload);\nconst pollen = msg.payload.current;\nmsg.payload = pollen.time +  \n    \" alder = \" + pollen.alder_pollen + \n    \" birch = \" + pollen.birch_pollen +\n    \" grass = \" + pollen.grass_pollen + \n    \" mugwort = \" + pollen.mugwort_pollen + \n    \" olive = \" + pollen.olive_pollen + \n    \" ragweed = \" + pollen.ragweed_pollen\n    ;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 740,
+        "y": 220,
+        "wires": [
+            [
+                "4334368a1280b600"
+            ]
+        ]
+    },
+    {
+        "id": "96f65ede3a5b2eb6",
+        "type": "http request",
+        "z": "5011320514ae2d6d",
+        "name": "Get Weather",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=45.4643&longitude=9.1895&current=alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen&forecast_days=1",
+        "tls": "",
+        "persist": true,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 430,
+        "y": 220,
+        "wires": [
+            [
+                "adbcba735b06ed92",
+                "05b84e3493b0427b"
+            ]
+        ]
+    },
+    {
+        "id": "6f1b6f7261b4ea69",
+        "type": "inject",
+        "z": "5011320514ae2d6d",
+        "name": "trigger",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "120",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 160,
+        "y": 220,
+        "wires": [
+            [
+                "96f65ede3a5b2eb6"
+            ]
+        ]
+    },
+    {
+        "id": "4334368a1280b600",
+        "type": "file",
+        "z": "5011320514ae2d6d",
+        "name": "Weather file",
+        "filename": "/home/guilherme/Downloads/pollen_ex5.txt",
+        "filenameType": "str",
+        "appendNewline": true,
+        "createDir": true,
+        "overwriteFile": "false",
+        "encoding": "none",
+        "x": 790,
+        "y": 340,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "a823d63d1e3af749",
+        "type": "debug",
+        "z": "ee61a3c5187f1271",
+        "name": "debug 5",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 830,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "3d95f86423f8bb95",
+        "type": "function",
+        "z": "ee61a3c5187f1271",
+        "name": "function 6",
+        "func": "const pollen = msg.payload.current;\nmsg.payload = pollen.time +  \n    \" alder = \" + pollen.alder_pollen + \n    \" birch = \" + pollen.birch_pollen +\n    \" grass = \" + pollen.grass_pollen + \n    \" mugwort = \" + pollen.mugwort_pollen + \n    \" olive = \" + pollen.olive_pollen + \n    \" ragweed = \" + pollen.ragweed_pollen;\n\nconsole.log(msg.payload);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 840,
+        "y": 280,
+        "wires": [
+            [
+                "e07c614c08e4aeee"
+            ]
+        ]
+    },
+    {
+        "id": "175c8dca0230e8dd",
+        "type": "http request",
+        "z": "ee61a3c5187f1271",
+        "name": "Get Weather",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=45.4643&longitude=9.1895&current=alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen&forecast_days=1",
+        "tls": "",
+        "persist": true,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 530,
+        "y": 280,
+        "wires": [
+            [
+                "a823d63d1e3af749",
+                "3d95f86423f8bb95"
+            ]
+        ]
+    },
+    {
+        "id": "0768a3414b2edd51",
+        "type": "inject",
+        "z": "ee61a3c5187f1271",
+        "name": "trigger",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "240",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 260,
+        "y": 280,
+        "wires": [
+            [
+                "175c8dca0230e8dd"
+            ]
+        ]
+    },
+    {
+        "id": "e07c614c08e4aeee",
+        "type": "debug",
+        "z": "ee61a3c5187f1271",
+        "name": "debug 6",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1000,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "2388f51fee909e25",
+        "type": "http request",
+        "z": "03c47615ac84bed9",
+        "name": "",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "https://currentuvindex.com/api/v1/uvi?latitude=45.4643&longitude=9.1895",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 470,
+        "y": 180,
+        "wires": [
+            [
+                "051e367ea871e88b"
+            ]
+        ]
+    },
+    {
+        "id": "69962c5bd3cef2ce",
+        "type": "inject",
+        "z": "03c47615ac84bed9",
+        "name": "trigger",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 170,
+        "y": 180,
+        "wires": [
+            [
+                "2388f51fee909e25"
+            ]
+        ]
+    },
+    {
+        "id": "2f2629dfd18f50eb",
+        "type": "debug",
+        "z": "03c47615ac84bed9",
+        "name": "debug 8",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1000,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "051e367ea871e88b",
+        "type": "function",
+        "z": "03c47615ac84bed9",
+        "name": "function 7",
+        "func": "const current = msg.payload.now; //array with \"now\" data\nconst forecast = msg.payload.forecast; // array with \"forecast\" data\nconst currTime = current.time.slice(0,10);\n// print the current UV idx\nconsole.log(\"Current (\" + currTime +  \") UV idx is \" + current.uvi);\n\n// print the mean for the rest of the day (from forecast)\nconst restOfDay = forecast.filter(item => item.time.slice(0,10) ===\ncurrTime && item.time > current.time);\nlet sum = 0;\nfor(const item of restOfDay) sum += item.uvi; \nlet mean =  sum / restOfDay.length;\nnode.warn(mean);\n\nreturn msg;",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 260,
+        "wires": [
+            [
+                "2f2629dfd18f50eb"
+            ],
+            [
+                "ceb2697e3c19a863"
+            ]
+        ]
+    },
+    {
+        "id": "ceb2697e3c19a863",
+        "type": "debug",
+        "z": "03c47615ac84bed9",
+        "name": "debug 9",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 980,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "7a40321a5be20b44",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-node-openweathermap": "1.0.1"
+        }
+    }
+]

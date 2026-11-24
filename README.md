@@ -5,3 +5,5 @@
 - Technologies covered thus far are:
   - Akka
   - Apache Kafka
+  - Node Red
+  - Apache Spark
