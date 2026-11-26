@@ -35,6 +35,4 @@ public class SensorProcessorActor extends AbstractActor {
 		return Props.create(SensorProcessorActor.class);
 	}
 
-	public SensorProcessorActor() {
-	}
 }
