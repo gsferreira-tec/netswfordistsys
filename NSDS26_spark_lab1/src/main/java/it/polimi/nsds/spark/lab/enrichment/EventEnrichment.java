@@ -30,10 +30,12 @@ import static org.apache.spark.sql.functions.window;
  */
 public class EventEnrichment {
     public static void main(String[] args) throws TimeoutException, IOException {
-        final String master = args.length > 0 ? args[0] : "local[8]";
-        final String socketHost = args.length > 1 ? args[1] : "localhost";
-        final int socketPort = args.length > 2 ? Integer.parseInt(args[2]) : 9000;
-        final String filePath = args.length > 3 ? args[3] : "./";
+        // final String master = args.length > 0 ? args[0] : "local[8]";
+        final String master     = args.length > 0 ? args[0] : "spark://localhost:7077";
+        final String filePath   = args.length > 1 ? args[1] : "/tmp/input/";
+        final String socketHost = args.length > 2 ? args[2] : "localhost";
+        final int socketPort    = args.length > 3 ? Integer.parseInt(args[3]) : 9000;
+        // final String filePath = args.length > 3 ? args[3] : "./";
 
         final SparkSession spark = SparkSession
                 .builder()
@@ -53,14 +55,6 @@ public class EventEnrichment {
                 .option("rowsPerSecond", 1)
                 .load();
                 
-        // final Dataset<Row> inStream = spark
-        // .readStream()
-        // .format("socket") // with socket there is a need to connect to the socket to send the data stream
-        // .option("host", socketHost)
-        // .option("port", socketPort)
-        // .load();
-
-
         final Dataset<Row> productsClassification = spark
         .read()
         .option("header", "false")
@@ -68,29 +62,25 @@ public class EventEnrichment {
         .schema(productClassificationSchema)
         .csv(filePath + "files/enrichment/product_classification.csv");
                 
+        productsClassification.show();
+        
         // TODO
-                
-        Dataset<Row> inStreamDF = inStream
-                .toDF("product"); // renaimng value to product name 
 
-        final StreamingQuery query = inStreamDF
-                .join(productsClassification, inStreamDF.col("product").equalTo(productsClassification.col("product")))
-                .groupBy("classification")
-                .count()
-                .writeStream()
-                .outputMode("complete")
-                .format("console")
-                .start();
+        final StreamingQuery query = inStream
+            .join(productsClassification, inStream.col("value").equalTo(productsClassification.col("product")))
+            .groupBy(col("classification"), window(col("timestamp"), "30 seconds", "5 seconds"))
+            .count()
+            .writeStream()
+            .outputMode("update")
+            .format("console")
+            .start();
+
         try {
-                query.awaitTermination();        
+            query.awaitTermination();
         } catch (final StreamingQueryException e) {
-                // TODO: handle exception
-                e.printStackTrace();
-        }
-
-
-
-
+            e.printStackTrace();
+        }   
+                
         spark.close();
     }
 }

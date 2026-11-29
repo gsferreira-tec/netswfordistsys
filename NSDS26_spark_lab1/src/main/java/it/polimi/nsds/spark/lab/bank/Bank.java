@@ -32,8 +32,10 @@ public class Bank {
     private static final boolean useCache = true;
 
     public static void main(String[] args) throws IOException {
-        final String master = args.length > 0 ? args[0] : "local[4]";
-        final String filePath = args.length > 1 ? args[1] : "./";
+        // final String master = args.length > 0 ? args[0] : "local[4]";
+        // final String filePath = args.length > 1 ? args[1] : "./";
+        final String master = args.length > 0 ? args[0] : "spark://localhost:7077";
+        final String filePath = args.length > 1 ? args[1] : "/tmp/input/";
         final String appName = useCache ? "BankWithCache" : "BankNoCache";
 
         final SparkSession spark = SparkSession
@@ -64,73 +66,75 @@ public class Bank {
                 .csv(filePath + "files/bank/withdrawals.csv");
 
         // Used in two different queries
-        if (useCache) {
-            withdrawals.cache();
-        }
+        // withdrawals.show();
+        // deposits.show();
+
 
         // Q1. Total amount of withdrawals for each person
         System.out.println("Total amount of withdrawals for each person");
 
-        final Dataset<Row> sumWithdrawals = withdrawals
-            .groupBy("person")
-            .sum("amount")
-            .select("person", "sum(amount)");
-
-        if(useCache) sumWithdrawals.cache();
-
-        sumWithdrawals.show();
-
+        
         // TODO
-
+        Dataset<Row> totWithdrawals = withdrawals
+            .groupBy("person")
+            .agg(sum("amount").as("Withdrawals Total"));
+        
+        totWithdrawals.show();
+        
         // Q2. Person with the maximum total amount of withdrawals
         System.out.println("Person with the maximum total amount of withdrawals");
 
-        final long maxTotal = sumWithdrawals
-            .agg(max("sum(amount)"))
-            .first()
-            .getLong(0);
-            
-        final Dataset<Row> maxAmountWithdrawals = sumWithdrawals
-            .filter(sumWithdrawals.col("sum(amount)").equalTo(maxTotal));
+        final long maxTotal = totWithdrawals.agg(max("Withdrawals Total")).first().getLong(0);
+        // System.out.println(maxTotal);
 
-        maxAmountWithdrawals.show();
+        // The more robust solution
+        Dataset<Row> maxWithdrawals = totWithdrawals
+            .filter(totWithdrawals.col("Withdrawals Total").equalTo(maxTotal));
+
+        maxWithdrawals.show();
 
         // Q3 Accounts with negative balance
         System.out.println("Accounts with negative balance");
 
         // TODO
 
-        final Dataset<Row> totWithdrawals = withdrawals
-            .withColumn("amount", withdrawals.col("amount").multiply(-1))
+        // 1st get the total deposits per account (+)
+        Dataset<Row> totAccDeposits = deposits
             .groupBy("account")
-            .agg(sum("amount").as("total"));
+            .sum("amount")
+            .withColumnRenamed("sum(amount)", "Total Deposits");
+    
+        // totAccDeposits.show();
+       
+        // 1nd get all the withdrawals per account and make them (-)
+        Dataset<Row> totAccWithdrawals = withdrawals
+            .groupBy("account")
+            .agg(sum("amount").multiply(-1).as("Total Withdrawals"));
 
-        final Dataset<Row> totDeposits = deposits
-            .groupBy("account")
-            .agg(sum("amount").as("total"));
+        // totAccWithdrawals.show();
+
+        // Now we must create a new dataset with join that will perform the sum of the deposits + withdrawals
+        Dataset<Row> AccBalance = totAccDeposits
+            .join(totAccWithdrawals, "account", "full_outer")
+            .withColumn("balance", coalesce(col("Total Deposits"), lit(0)).plus(coalesce(col("Total Withdrawals"), lit(0))))
+            .select("account", "balance");
+            
+        // AccBalance.show();
         
-        final Dataset<Row> negBalanceAcc = totWithdrawals
-            .union(totDeposits)
-            .groupBy("account").agg(sum("total").as("balance"))
+        Dataset<Row> negAccBalance = AccBalance
             .filter(col("balance").lt(0));
-
-        negBalanceAcc.show();
-
+                
+        negAccBalance.show();
 
         // Q4 Accounts in descending order of balance
         System.out.println("Accounts in descending order of balance");
 
         // TODO
-        
-        // build a filter from the negBalanceAcc DataSet which reorganizes it in descending order of balance
-
-        final Dataset<Row> descBalance = totWithdrawals
-            .union(totDeposits)
-            .groupBy("account").agg(sum("total").as("balance"))
+        Dataset<Row> descAccounts = AccBalance
             .orderBy(desc("balance"));
 
-        descBalance.show();
-
+        descAccounts.show();
+        
         spark.close();
     }
 }

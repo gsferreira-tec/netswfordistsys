@@ -22,8 +22,10 @@ public class FriendsComputation {
     private static final boolean useCache = true;
 
     public static void main(String[] args) throws IOException {
-        final String master = args.length > 0 ? args[0] : "local[4]";
-        final String filePath = args.length > 1 ? args[1] : "./";
+        // final String master = args.length > 0 ? args[0] : "local[4]";
+        // final String filePath = args.length > 1 ? args[1] : "./";
+        final String master = args.length > 0 ? args[0] : "spark://localhost:7077";
+        final String filePath = args.length > 1 ? args[1] : "/tmp/input/";
         final String appName = useCache ? "FriendsCache" : "FriendsNoCache";
 
         final SparkSession spark = SparkSession
@@ -44,31 +46,38 @@ public class FriendsComputation {
                 .option("delimiter", ",")
                 .schema(schema)
                 .csv(filePath + "files/friends/friends.csv");
+        
+        input.show();
 
         // TODO
-        
-        // input.show();
 
+        long oldFriends = 0;
+        long newFriends = input.count();
         Dataset<Row> allFriends = input;
-        long oldCount = 0;
-        long newCount = allFriends.count();
 
-        while(oldCount < newCount) {
-            oldCount = newCount;
-
-            Dataset<Row> newFriends = allFriends.as("A")
-                .join(input.as("B"), col("A.friend").equalTo(col("B.person")))
-                .select(col("A.person").as("person"), col("B.friend").as("friend"));
-
-            allFriends = allFriends.union(newFriends).distinct().orderBy("person", "friend");
-
+        // allFriends.show();
+        
+        while(oldFriends < newFriends) {
+            
+            oldFriends = newFriends;
+            
+            Dataset<Row> findFriends = input.as("input")
+            .join(allFriends.as("allFriends"), col("input.friend").equalTo(col("allFriends.person")))
+            .select("input.person", "allFriends.friend");
+            // findFriends.show();
+            
+            allFriends = allFriends
+            .union(findFriends.as("findFriends"))
+            .distinct();
+            
+            // allFriends.show();
             if(useCache) allFriends.cache();
-
-            newCount = allFriends.count();
+            
+            newFriends = allFriends.count();
         }
-
+        
         allFriends.show();
-      
+
         spark.close();
     }
 }
